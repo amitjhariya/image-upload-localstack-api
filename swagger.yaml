@@ -1,0 +1,117 @@
+openapi: 3.0.0
+info:
+  title: Instagram-like Image Service API
+  description: |
+    A serverless image storage service with metadata management.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:4566/restapis/{API_ID}/dev/_user_request_
+    description: LocalStack Development Server
+    variables:
+      API_ID:
+        default: fejyl23ibb
+
+tags:
+  - name: Upload
+  - name: Retrieve
+  - name: Manage
+
+paths:
+  /images:
+    post:
+      tags: [Upload]
+      summary: Direct Upload Image
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [user_id, filename, content_type, image_data]
+              properties:
+                user_id: {type: string, example: "user123"}
+                filename: {type: string, example: "test.jpg"}
+                content_type: {type: string, example: "image/jpeg"}
+                image_data: {type: string, format: byte}
+                tags: {type: array, items: {type: string}}
+                description: {type: string}
+      responses:
+        '201': {description: Success}
+
+    get:
+      tags: [Retrieve]
+      summary: List Images
+      parameters:
+        - name: user_id
+          in: query
+          schema: {type: string}
+        - name: tag
+          in: query
+          schema: {type: string}
+      responses:
+        '200': {description: Success}
+
+  /images/presigned-url:
+    post:
+      tags: [Upload]
+      summary: Generate Presigned URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [user_id, filename, content_type]
+              properties:
+                user_id: {type: string, example: "user123"}
+                filename: {type: string, example: "test.jpg"}
+                content_type: {type: string, example: "image/jpeg"}
+                tags: {type: array, items: {type: string}}
+                description: {type: string}
+      responses:
+        '200': {description: Success}
+
+  /images/{image_id}:
+    get:
+      tags: [Retrieve]
+      summary: Get Image
+      parameters:
+        - name: image_id
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        '200': {description: Success}
+
+    delete:
+      tags: [Manage]
+      summary: Delete Image
+      parameters:
+        - name: image_id
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        '200': {description: Success}
+
+  /images/{image_id}/confirm:
+    post:
+      tags: [Upload]
+      summary: Confirm Presigned Upload
+      parameters:
+        - name: image_id
+          in: path
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [file_size]
+              properties:
+                file_size: {type: integer, example: 70}
+      responses:
+        '200': {description: Success}

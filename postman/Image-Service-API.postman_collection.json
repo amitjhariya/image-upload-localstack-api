@@ -1,0 +1,195 @@
+{
+  "info": {
+    "name": "Image Service API",
+    "description": "API for managing images with presigned URL uploads",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:4566/restapis/YOUR_API_ID/dev/_user_request_",
+      "type": "string"
+    },
+    {
+      "key": "image_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "upload_url",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Generate Presigned URL",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    const response = pm.response.json();",
+              "    pm.collectionVariables.set('image_id', response.image_id);",
+              "    pm.collectionVariables.set('upload_url', response.upload_url);",
+              "    console.log('Image ID:', response.image_id);",
+              "    console.log('Upload URL:', response.upload_url);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user_id\": \"demo_user\",\n  \"filename\": \"test-image.jpg\",\n  \"content_type\": \"image/jpeg\",\n  \"tags\": [\"test\", \"demo\"],\n  \"description\": \"Test image via Postman\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/images/presigned-url",
+          "host": ["{{base_url}}"],
+          "path": ["images", "presigned-url"]
+        },
+        "description": "Request a presigned URL for uploading an image directly to S3"
+      },
+      "response": []
+    },
+    {
+      "name": "2. Upload Image to S3",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "image/jpeg"
+          }
+        ],
+        "body": {
+          "mode": "file",
+          "file": {
+            "src": ""
+          }
+        },
+        "url": {
+          "raw": "{{upload_url}}",
+          "host": ["{{upload_url}}"]
+        },
+        "description": "Upload the actual image file to S3 using the presigned URL. Select a file from your computer in the Body tab."
+      },
+      "response": []
+    },
+    {
+      "name": "3. Confirm Upload",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"file_size\": 2501403\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/images/{{image_id}}/confirm",
+          "host": ["{{base_url}}"],
+          "path": ["images", "{{image_id}}", "confirm"]
+        },
+        "description": "Confirm the upload and update metadata with actual file size"
+      },
+      "response": []
+    },
+    {
+      "name": "4. List All Images",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/images",
+          "host": ["{{base_url}}"],
+          "path": ["images"]
+        },
+        "description": "Get a list of all images"
+      },
+      "response": []
+    },
+    {
+      "name": "5. List Images by User",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/images?user_id=demo_user",
+          "host": ["{{base_url}}"],
+          "path": ["images"],
+          "query": [
+            {
+              "key": "user_id",
+              "value": "demo_user"
+            }
+          ]
+        },
+        "description": "Filter images by user ID"
+      },
+      "response": []
+    },
+    {
+      "name": "6. List Images by Tag",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/images?tag=test",
+          "host": ["{{base_url}}"],
+          "path": ["images"],
+          "query": [
+            {
+              "key": "tag",
+              "value": "test"
+            }
+          ]
+        },
+        "description": "Filter images by tag"
+      },
+      "response": []
+    },
+    {
+      "name": "7. Download Image",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/images/{{image_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["images", "{{image_id}}"]
+        },
+        "description": "Download the image file. Save the response to view it."
+      },
+      "response": []
+    },
+    {
+      "name": "8. Delete Image",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/images/{{image_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["images", "{{image_id}}"]
+        },
+        "description": "Delete an image and its metadata"
+      },
+      "response": []
+    }
+  ]
+}
